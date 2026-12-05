@@ -11,7 +11,7 @@
         "command": [
           "sh",
           "-c",
-          "pwd; if [ -d .git ]; then echo 'root: .git directory'; elif [ -f .git ]; then echo 'root: .git file (linked worktree)'; else echo 'root: no .git'; fi; for d in build/reports/rewrite/datatables/* openrewrite-tables build/projections-tables; do if [ -d \"$d\" ]; then echo \"$d: $(ls \"$d\" | wc -l) files\"; ls \"$d\"; else echo \"$d: missing\"; fi; done"
+          "case \"$PWD\" in /home/runner/work/*) echo 'cwd: inside the job workspace';; *) echo 'cwd: outside the job workspace';; esac; if [ -d .git ]; then echo 'root: .git directory'; elif [ -f .git ]; then echo 'root: .git file (linked worktree)'; else echo 'root: no .git'; fi; for d in build/classes build/reports/rewrite/datatables/* openrewrite-tables build/projections-tables; do if [ -d \"$d\" ]; then echo \"$d: $(ls \"$d\" | wc -l) entries\"; ls \"$d\"; else echo \"$d: missing\"; fi; done"
         ],
         "presentation": "formatted"
       }
