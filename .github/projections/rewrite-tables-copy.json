@@ -1,0 +1,10 @@
+{
+  "id": "rewrite-tables-copy",
+  "title": "OpenRewrite tables, copied by CI to openrewrite-tables/ (untracked, not ignored)",
+  "extractor": "openrewrite-data-tables",
+  "inputs": {
+    "tables": "openrewrite-tables",
+    "packages": ["okhttp3", "com.google.gson"]
+  },
+  "renderer": "architecture"
+}

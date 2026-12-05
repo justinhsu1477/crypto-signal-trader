@@ -1,0 +1,10 @@
+{
+  "id": "rewrite-tables-ignored",
+  "title": "OpenRewrite tables, copied by CI to build/projections-tables/ (ignored by build/)",
+  "extractor": "openrewrite-data-tables",
+  "inputs": {
+    "tables": "build/projections-tables",
+    "packages": ["okhttp3", "com.google.gson"]
+  },
+  "renderer": "architecture"
+}

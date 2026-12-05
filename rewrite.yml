@@ -1,0 +1,22 @@
+---
+# OpenRewrite search recipe for the Projections CI trial (githubnext/projections#349).
+# rewriteDryRun with exportDatatables = true writes its data tables under build/reports/rewrite/datatables/<timestamp>/.
+type: specs.openrewrite.org/v1beta/recipe
+name: com.trader.ProjectionsApiUsage
+displayName: HTTP and JSON API usage for Projections
+description: Finds where the app uses OkHttp and Gson, and which versions of them the build resolves.
+recipeList:
+  - org.openrewrite.java.search.FindTypes:
+      fullyQualifiedTypeName: okhttp3..*
+  - org.openrewrite.java.search.FindTypes:
+      fullyQualifiedTypeName: com.google.gson..*
+  - org.openrewrite.java.search.FindMethods:
+      methodPattern: okhttp3.OkHttpClient *(..)
+  - org.openrewrite.java.search.FindMethods:
+      methodPattern: com.google.gson.Gson *(..)
+  - org.openrewrite.gradle.search.DependencyInsight:
+      groupIdPattern: com.squareup.okhttp3
+      artifactIdPattern: "*"
+  - org.openrewrite.gradle.search.DependencyInsight:
+      groupIdPattern: com.google.code.gson
+      artifactIdPattern: "*"

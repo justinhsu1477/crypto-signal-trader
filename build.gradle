@@ -7,6 +7,15 @@ plugins {
     // 把 git commit / branch / build time 寫進 META-INF/git.properties
     // → Spring Boot Actuator /api/actuator/info 自動暴露
     id 'com.gorylenko.gradle-git-properties' version '2.4.2'
+    // Projections CI 試驗（githubnext/projections#349）：rewriteDryRun 匯出 data tables。
+    // 用 7.39.0：portal 上更新的 7.40.0 / 7.41.0 要的 rewrite-bom 8.91.0 不在 Maven Central，解析不到
+    id 'org.openrewrite.rewrite' version '7.39.0'
+}
+
+// rewrite.yml 的搜尋 recipe；tables 寫到 build/reports/rewrite/datatables/<timestamp>/
+rewrite {
+    activeRecipe('com.trader.ProjectionsApiUsage')
+    exportDatatables = true
 }
 
 group = 'com.trader'

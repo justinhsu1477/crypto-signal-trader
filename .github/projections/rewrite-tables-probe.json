@@ -1,0 +1,24 @@
+{
+  "id": "rewrite-tables-probe",
+  "title": "Probe: the table directories a command sees",
+  "extractor": "command-output",
+  "renderer": "text-diff",
+  "inputs": {
+    "commands": [
+      {
+        "id": "table-directories",
+        "label": "table directories, listed by a command",
+        "command": [
+          "sh",
+          "-c",
+          "pwd; if [ -d .git ]; then echo 'root: .git directory'; elif [ -f .git ]; then echo 'root: .git file (linked worktree)'; else echo 'root: no .git'; fi; for d in build/reports/rewrite/datatables/* openrewrite-tables build/projections-tables; do if [ -d \"$d\" ]; then echo \"$d: $(ls \"$d\" | wc -l) files\"; ls \"$d\"; else echo \"$d: missing\"; fi; done"
+        ],
+        "presentation": "formatted"
+      }
+    ]
+  },
+  "execution": {
+    "timeoutMs": 10000,
+    "network": false
+  }
+}

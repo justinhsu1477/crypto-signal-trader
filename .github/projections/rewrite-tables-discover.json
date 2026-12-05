@@ -1,0 +1,9 @@
+{
+  "id": "rewrite-tables-discover",
+  "title": "OpenRewrite tables, found without a tables input",
+  "extractor": "openrewrite-data-tables",
+  "inputs": {
+    "packages": ["okhttp3", "com.google.gson"]
+  },
+  "renderer": "architecture"
+}
