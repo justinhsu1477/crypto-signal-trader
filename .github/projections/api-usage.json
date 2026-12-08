@@ -1,0 +1,12 @@
+{
+  "id": "api-usage",
+  "title": "OkHttp and Gson usage",
+  "extractor": "openrewrite-data-tables",
+  "inputs": {
+    "packages": ["okhttp3", "com.google.gson"]
+  },
+  "renderer": "architecture",
+  "execution": {
+    "buildOutputs": ["build/reports/rewrite/datatables/**/*.csv"]
+  }
+}

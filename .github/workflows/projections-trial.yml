@@ -1,213 +1,42 @@
 name: projections-trial
 
-# Projections CI 試驗（githubnext/projections#349），只在不合併的試驗分支上跑；main 沒有這個檔，不影響 CI / CD。
-# 照 maintainer 提的設計：job 先 build、再 rewriteDryRun 匯出 OpenRewrite data tables，Projections 放在 job 最後一步。
-# 兩個 Projections job 只差 checkout 的 ref；saved-extractions 試 openrewrite-data-tables 文件寫的 saved-extraction 做法。
+# Projections CI 試驗（githubnext/projections#349、#588），只在不合併的試驗分支上跑；main 沒有這個檔，不影響 CI / CD。
+# v0.3.6：Action 只產生 checkout 那個 commit 的 extraction（PR 時是 merge commit），不做比較；
+# 比較改用本機的 `projections compare --ci`。push 到試驗 base 分支代表 default branch 的 push run。
 on:
   push:
     branches: [claude/projections-ci-trial-aa4d86]
   pull_request:
     branches: [claude/projections-ci-trial-aa4d86]
+    paths:
+      - 'src/**/*.java'
+      - 'build.gradle'
+      - 'settings.gradle'
+      - 'rewrite.yml'
+      - '.github/projections/**'
+      - '.github/workflows/projections-trial.yml'
 
 permissions:
   contents: read
 
-env:
-  JAVA_VERSION: '17'
-
 jobs:
-  # docs/setup/ci.md 的設定：checkout 預設 ref（PR 時是 refs/pull/<n>/merge 的合成 merge commit），只有 contents: read
-  merge-checkout:
+  projections:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v6
         with:
-          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/setup-java@v5
         with:
-          java-version: ${{ env.JAVA_VERSION }}
+          java-version: '17'
           distribution: 'temurin'
-
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', 'gradle-wrapper.properties') }}
-
-      - name: Build (stands in for the existing CI build)
-        run: ./gradlew classes testClasses --no-daemon
+          cache: 'gradle'
 
       - name: rewriteDryRun (exportDatatables = true)
         run: ./gradlew rewriteDryRun --no-daemon
 
-      - name: List the tables and copy them to fixed paths
-        run: |
-          set -euo pipefail
-          echo "checkout HEAD: $(git rev-parse HEAD)"
-          find build/reports/rewrite -print | sort
-          dirs=(build/reports/rewrite/datatables/*/)
-          echo "timestamped directories: ${#dirs[@]}"
-          mkdir -p openrewrite-tables build/projections-tables
-          cp "${dirs[-1]}"*.csv openrewrite-tables/
-          cp "${dirs[-1]}"*.csv build/projections-tables/
-          git status --short --untracked-files=all --ignored -- openrewrite-tables build
-
-      - uses: actions/upload-artifact@v4
+      - uses: githubnext/projections@v0.3.6
         with:
-          name: rewrite-datatables-merge-checkout
-          path: build/reports/rewrite/
-          retention-days: 7
-
-      - uses: githubnext/projections@v0
-        with:
-          trust: true
-          retention-days: 7
-
-  # 同上，只差 checkout 的是 PR head 本身（push 時一樣是 github.sha），讓 head 成為 checkout 的 HEAD
-  head-checkout:
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: actions/setup-java@v5
-        with:
-          java-version: ${{ env.JAVA_VERSION }}
-          distribution: 'temurin'
-
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', 'gradle-wrapper.properties') }}
-
-      - name: Build (stands in for the existing CI build)
-        run: ./gradlew classes testClasses --no-daemon
-
-      - name: rewriteDryRun (exportDatatables = true)
-        run: ./gradlew rewriteDryRun --no-daemon
-
-      - name: List the tables and copy them to fixed paths
-        run: |
-          set -euo pipefail
-          echo "checkout HEAD: $(git rev-parse HEAD)"
-          find build/reports/rewrite -print | sort
-          dirs=(build/reports/rewrite/datatables/*/)
-          echo "timestamped directories: ${#dirs[@]}"
-          mkdir -p openrewrite-tables build/projections-tables
-          cp "${dirs[-1]}"*.csv openrewrite-tables/
-          cp "${dirs[-1]}"*.csv build/projections-tables/
-          git status --short --untracked-files=all --ignored -- openrewrite-tables build
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: rewrite-datatables-head-checkout
-          path: build/reports/rewrite/
-          retention-days: 7
-
-      - uses: githubnext/projections@v0
-        with:
-          trust: true
-          artifact-name: projections-head-checkout
-          retention-days: 7
-
-  # openrewrite-data-tables 文件的做法：merge base 和 head 各自產生 tables 後 `projections show` 存成 JSON，再比較兩份
-  saved-extractions:
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    env:
-      PROJECTIONS_VERSION: v0.3.3
-      BASE_SHA: ${{ github.event.pull_request.base.sha }}
-      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
-          persist-credentials: false
-
-      - uses: actions/setup-java@v5
-        with:
-          java-version: ${{ env.JAVA_VERSION }}
-          distribution: 'temurin'
-
-      - uses: actions/cache@v4
-        with:
-          path: |
-            ~/.gradle/caches
-            ~/.gradle/wrapper
-          key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', 'gradle-wrapper.properties') }}
-
-      - name: Install the Projections CLI
-        run: |
-          set -euo pipefail
-          asset=projections-cli-x86_64-unknown-linux-musl.tar.xz
-          url="https://github.com/githubnext/projections/releases/download/${PROJECTIONS_VERSION}"
-          cd "$RUNNER_TEMP"
-          curl -fsSLO "$url/$asset"
-          curl -fsSLO "$url/$asset.sha256"
-          echo "$(cut -d' ' -f1 "$asset.sha256")  $asset" | sha256sum -c -
-          mkdir cli
-          tar -xJf "$asset" -C cli
-          bin=$(find "$RUNNER_TEMP/cli" -type f -name projections | head -n 1)
-          dirname "$bin" >> "$GITHUB_PATH"
-          "$bin" --version
-
-      # 用 clone 而不是 git worktree：gradle-git-properties 2.4.2 讀不了 linked worktree 的 .git 檔
-      - name: Check out the merge base in a second clone
-        run: |
-          set -euo pipefail
-          merge_base=$(git merge-base "$BASE_SHA" "$HEAD_SHA")
-          echo "merge base: $merge_base, head: $HEAD_SHA"
-          git clone --quiet --no-checkout "$GITHUB_WORKSPACE" "$RUNNER_TEMP/base"
-          git -C "$RUNNER_TEMP/base" checkout --quiet --detach "$merge_base"
-          mkdir -p "$RUNNER_TEMP/saved"
-
-      - name: Merge base - rewriteDryRun, copy the tables, projections show
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/base"
-          ./gradlew rewriteDryRun --no-daemon
-          dirs=(build/reports/rewrite/datatables/*/)
-          echo "timestamped directories: ${#dirs[@]}: ${dirs[*]}"
-          mkdir -p openrewrite-tables build/projections-tables
-          cp "${dirs[-1]}"*.csv openrewrite-tables/
-          cp "${dirs[-1]}"*.csv build/projections-tables/
-          projections show -p rewrite-tables-copy --json > "$RUNNER_TEMP/saved/before.json"
-          projections show -p rewrite-tables-ignored --json > "$RUNNER_TEMP/saved/before-ignored.json" || echo "show -p rewrite-tables-ignored exited $?"
-
-      - name: Head - rewriteDryRun, copy the tables, projections show
-        run: |
-          set -euo pipefail
-          ./gradlew rewriteDryRun --no-daemon
-          dirs=(build/reports/rewrite/datatables/*/)
-          echo "timestamped directories: ${#dirs[@]}: ${dirs[*]}"
-          mkdir -p openrewrite-tables build/projections-tables
-          cp "${dirs[-1]}"*.csv openrewrite-tables/
-          cp "${dirs[-1]}"*.csv build/projections-tables/
-          projections show -p rewrite-tables-copy --json > "$RUNNER_TEMP/saved/after.json"
-          projections show -p rewrite-tables-ignored --json > "$RUNNER_TEMP/saved/after-ignored.json" || echo "show -p rewrite-tables-ignored exited $?"
-
-      - name: Compare the saved extractions
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP/saved"
-          projections compare --before-extraction before.json --after-extraction after.json -C "$GITHUB_WORKSPACE"
-          projections compare --before-extraction before.json --after-extraction after.json -C "$GITHUB_WORKSPACE" --json > comparison.json
-
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: saved-extractions
-          path: ${{ runner.temp }}/saved/
           retention-days: 7

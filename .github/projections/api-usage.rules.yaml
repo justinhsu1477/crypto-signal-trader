@@ -1,0 +1,120 @@
+# yaml-language-server: $schema=https://schemas.projections.githubnext.com/rules/v0.json
+format: projections.rules
+version: 0
+recorded-with: {extractor: openrewrite-data-tables, version: '1'}
+
+selectors:
+  entities:
+    java-files:
+      description: Java source files, production and test.
+      kind: [source, test-source]
+    okhttp:
+      description: The OkHttp package and its subpackages.
+      kind: package
+      id: ['package:okhttp3', 'package:okhttp3.*']
+  relationships:
+    uses:
+      description: A Java file uses types or calls methods from a package.
+      kind: uses
+
+rules:
+  - id: no-okhttp
+    description: Java files never use okhttp3.
+    enforcement: required
+    never:
+      select: {from: java-files, to: okhttp, via: uses}
+      reach: direct
+    exceptions:
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fadvisor%2Fservice%2FGeminiService.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fauth%2Fservice%2FLineOAuthClient.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fchatbot%2Fconsumer%2FChatbotConsumer.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fchatbot%2Fservice%2FMarketDataService.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fnotification%2Fservice%2FDiscordWebhookService.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fnotification%2Fservice%2FLineLinkingService.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fnotification%2Fservice%2FLineNotificationService.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fnotification%2Fservice%2FLineRichMenuService.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fnotification%2Fservice%2FMirrorWebhookService.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fpapertrade%2Fservice%2FBinancePriceClient.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fshared%2Fconfig%2FHttpClientConfig.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Ftrading%2Fservice%2FBalanceSnapshotTask.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Ftrading%2Fservice%2FBinanceFuturesService.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Ftrading%2Fservice%2FBinanceUserDataStreamService.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Ftrading%2Fservice%2FMultiUserDataStreamManager.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Ftrading%2Fservice%2FUserStreamContext.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Fmain%2Fjava%2Fcom%2Ftrader%2Fuser%2Fservice%2FApiKeyHealthService.java'
+        to: package:okhttp3
+        reason: Existing OkHttp client code from before the rule; migrate it to another HTTP client before removing this entry.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fadvisor%2Fservice%2FGeminiServiceTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fchatbot%2Fconsumer%2FChatbotConsumerTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fchatbot%2Fservice%2FMarketDataServiceTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fnotification%2Fservice%2FDiscordWebhookServiceTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fnotification%2Fservice%2FLineLinkingServiceTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fnotification%2Fservice%2FLineNotificationServiceTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fnotification%2Fservice%2FLineRichMenuServiceTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fnotification%2Fservice%2FMirrorWebhookServiceTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fservice%2FAlertNotificationTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fservice%2FBinanceUserDataStreamServiceTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Ftrading%2Fservice%2FBalanceSnapshotTaskTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Ftrading%2Fservice%2FBinanceUserDataStreamReconnectTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Ftrading%2Fservice%2FMultiUserDataStreamManagerTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
+      - from: 'source:src%2Ftest%2Fjava%2Fcom%2Ftrader%2Fuser%2Fservice%2FApiKeyHealthServiceTest.java'
+        to: package:okhttp3
+        reason: Existing test that builds or mocks OkHttp types for code that still uses OkHttp.
