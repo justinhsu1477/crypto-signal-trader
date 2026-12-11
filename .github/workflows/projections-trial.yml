@@ -1,7 +1,7 @@
 name: projections-trial
 
 # Projections CI 試驗（githubnext/projections#349、#588），只在不合併的試驗分支上跑；main 沒有這個檔，不影響 CI / CD。
-# v0.3.6：Action 只產生 checkout 那個 commit 的 extraction（PR 時是 merge commit），不做比較；
+# v0.4.0（同 v0.3.6）：Action 只產生 checkout 那個 commit 的 extraction（PR 時是 merge commit），不做比較；
 # 比較改用本機的 `projections compare --ci`。push 到試驗 base 分支代表 default branch 的 push run。
 on:
   push:
@@ -37,6 +37,6 @@ jobs:
       - name: rewriteDryRun (exportDatatables = true)
         run: ./gradlew rewriteDryRun --no-daemon
 
-      - uses: githubnext/projections@v0.3.6
+      - uses: githubnext/projections@v0.4.0
         with:
           retention-days: 7
