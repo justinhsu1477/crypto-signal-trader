@@ -9,7 +9,7 @@ recipeList:
   - org.openrewrite.java.search.FindTypes:
       fullyQualifiedTypeName: okhttp3..*
   - org.openrewrite.java.search.FindTypes:
-      fullyQualifiedTypeName: com.google.gson..*
+      fullyQualifiedTypeName: com.google.gson.Gson
   - org.openrewrite.java.search.FindMethods:
       methodPattern: okhttp3.OkHttpClient *(..)
   - org.openrewrite.java.search.FindMethods:
