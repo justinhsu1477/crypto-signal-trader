@@ -202,3 +202,5 @@ Single run ≈ $0.13 / gemini-2.5-flash（39 case）。
   <br/>
   <em>Promptfoo HTML view — 每個 case 的 expected / actual / token / latency / cost 一覽</em>
 </p>
+
+<!-- projections-trial: paths filter test (README only) -->
