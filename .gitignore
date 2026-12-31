@@ -3,6 +3,7 @@
 .env.dev
 .env.prod
 *.env.local
+.env*.bak*
 discord-monitor/config.yml
 
 # === SSL Certificates (Cloudflare Origin Certificate) ===
@@ -48,6 +49,12 @@ data/
 
 # === Logs ===
 *.log
+
+# === Terraform ===
+# .terraform.lock.hcl 要 commit，不要加進來
+.terraform/
+*.tfstate*
+*.tfvars
 
 # === AI Tools ===
 .claude/

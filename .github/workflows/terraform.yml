@@ -1,0 +1,36 @@
+name: Terraform Check
+
+# 只檢查格式和語法，不連任何雲端帳號、不需要 secrets
+# plan / apply 在 HCP Terraform 跑，說明見 infra/terraform/README.md
+on:
+  pull_request:
+    paths:
+      - 'infra/**'
+      - '.github/workflows/terraform.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 🏗️ Terraform 格式 & 語法檢查
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/terraform
+    steps:
+      - uses: actions/checkout@v6
+
+      # 鎖版本，避免新版 fmt / validate 規則突然讓 CI 壞掉
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: '1.17.3'
+
+      - name: 格式檢查
+        run: terraform fmt -check -recursive
+
+      - name: 初始化（不連 state）
+        run: terraform init -backend=false -input=false
+
+      - name: 語法檢查
+        run: terraform validate

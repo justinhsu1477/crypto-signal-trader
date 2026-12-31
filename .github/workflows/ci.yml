@@ -3,6 +3,11 @@ name: CI
 on:
   push:
     branches: [main]
+    # 只改 infra 時不跑 CI → CD 不會被觸發 → 不會重新部署
+    # pull_request 不能加：✅ CI Summary 是必過檢查，沒跑就無法 merge
+    paths-ignore:
+      - 'infra/**'
+      - '.github/workflows/terraform.yml'
   pull_request:
     branches: [main]
 
