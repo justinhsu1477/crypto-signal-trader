@@ -22,7 +22,8 @@ resource "digitalocean_droplet" "app" {
     prevent_destroy = true
     # image、ssh_keys、user_data 一改就會重建主機
     # size 一改，provider 會調整規格後自動開機
-    ignore_changes = [image, size, ssh_keys, user_data]
+    # graceful_shutdown：provider 匯入時不會填這個欄位，忽略它，plan 才不會多出這一行
+    ignore_changes = [image, size, ssh_keys, user_data, graceful_shutdown]
 
     # 還有 TODO 沒填就讓 plan 直接失敗
     precondition {

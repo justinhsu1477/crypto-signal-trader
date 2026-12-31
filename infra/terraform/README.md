@@ -38,7 +38,7 @@ terraform init
 
 ## 哪種 plan 可以按確認
 
-**`4 to import, 0 to add, 0 to change, 0 to destroy`**
+只有這一種：**`4 to import, 0 to add, 0 to change, 0 to destroy`**
 
 | 看到什麼 | 怎麼辦 |
 |----------|--------|
@@ -46,8 +46,6 @@ terraform init
 | `to destroy` 不是 0 | 停下來 |
 | `to add` 不是 0 | 有紀錄沒對到 ID，補 `dns_record_ids` |
 | `to change` 不是 0 | 改 `.tf` 去符合現況，不要讓 Terraform 去改後台 |
-
-唯一的例外：`1 to change`，而且內容**只有** `+ graceful_shutdown = false`。這個欄位只存在 Terraform 的 state，provider 匯入時不會填，確認後不會動到主機。
 
 apply 成功後可以刪掉 `imports.tf`。
 
